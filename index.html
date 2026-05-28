@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Diary</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe1ec, #e5d4ff, #d9f4ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #4b325f;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1050px;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(15px);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(137, 94, 170, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .profile {
+      width: 95px;
+      height: 95px;
+      min-width: 95px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff8db7, #a987ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 42px;
+      color: white;
+      box-shadow: 0 8px 20px rgba(120, 70, 150, 0.3);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .profile img,
+    .welcome-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .title h1 {
+      font-size: 34px;
+      color: #5a3975;
+    }
+
+    .title p {
+      margin-top: 6px;
+      color: #7b6590;
+      font-size: 15px;
+    }
+
+    .upload-icon {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      background: #f0e2ff;
+      color: #5a3975;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(137, 94, 170, 0.18);
+      transition: 0.2s;
+    }
+
+    .upload-icon:hover {
+      transform: scale(1.08);
+      background: #ead5ff;
+    }
+
+    #profileUpload,
+    #welcomeProfileUpload {
+      display: none;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 25px;
+      padding: 25px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 10px 25px rgba(95, 54, 130, 0.15);
+      border: 2px solid transparent;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: #ff9cc6;
+      box-shadow: 0 15px 35px rgba(95, 54, 130, 0.25);
+    }
+
+    .card .icon {
+      font-size: 45px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      color: #5a3975;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: #8b789d;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 25px;
+      text-align: center;
+      color: #8a6a9e;
+      font-size: 14px;
+    }
+
+    .popup-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(55, 31, 76, 0.35);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .popup {
+      background: #fff;
+      width: 100%;
+      max-width: 880px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(62, 33, 88, 0.35);
+      animation: popupOpen 0.3s ease;
+    }
+
+    @keyframes popupOpen {
+      from {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .popup h2 {
+      color: #5a3975;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .search-box {
+      margin-bottom: 15px;
+      background: #fff3f8;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 6px 15px rgba(95, 54, 130, 0.08);
+    }
+
+    .search-box input {
+      background: white;
+      border: 1px solid #ead3f7;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(95, 54, 130, 0.10);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff8fb;
+      min-width: 820px;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    th {
+      background: linear-gradient(135deg, #ff9cc6, #b79cff);
+      color: white;
+      padding: 13px;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f1d9ea;
+      color: #604476;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    tr:hover td {
+      background: #fff0f7;
+    }
+
+    .add-row td {
+      background: #fff8fb;
+      border-top: 2px dashed #ead3f7;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #fff7fb;
+      border-radius: 10px;
+      outline: none;
+      color: #4d3164;
+      font-size: 14px;
+    }
+
+    input:focus {
+      background: #fff0f7;
+    }
+
+    button {
+      border: none;
+      padding: 10px 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #ff8db7, #a987ff);
+      color: white;
+      width: 100%;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .close-btn {
+      background: #f0e2ff;
+      color: #5a3975;
+      margin-top: 15px;
+      width: 100%;
+    }
+
+    .delete-btn {
+      background: #ffe0eb;
+      color: #c44270;
+      font-size: 12px;
+      padding: 7px 10px;
+    }
+
+    .small-btn {
+      background: #f0e2ff;
+      color: #5a3975;
+      font-size: 12px;
+      padding: 7px 10px;
+      margin: 2px;
+    }
+
+    .fav-btn {
+      background: #fff0bd;
+      color: #9b6a00;
+      font-size: 15px;
+      padding: 7px 10px;
+    }
+
+    .fav-active {
+      background: #ffd86b;
+    }
+
+    .password-text {
+      font-weight: 600;
+      color: #5a3975;
+    }
+
+    .empty-line {
+      text-align: center;
+      color: #8b789d;
+      background: #fff3f8;
+    }
+
+    .mobile-list {
+      display: none;
+    }
+
+    .mobile-card {
+      background: #fff8fb;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 18px rgba(95, 54, 130, 0.10);
+      border: 1px solid #f3d8eb;
+    }
+
+    .mobile-card h3 {
+      color: #5a3975;
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .mobile-card p {
+      color: #6b527f;
+      font-size: 14px;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .mobile-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mobile-add-card {
+      background: #f9efff;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 8px 18px rgba(95, 54, 130, 0.10);
+      border: 1px solid #ead3f7;
+    }
+
+    .mobile-add-card input {
+      margin-bottom: 10px;
+    }
+
+    .welcome-popup {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ffd6e8, #d9c6ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .welcome-box {
+      background: white;
+      max-width: 420px;
+      width: 100%;
+      border-radius: 30px;
+      padding: 35px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(97, 56, 130, 0.25);
+    }
+
+    .welcome-avatar-box {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: auto;
+      margin-bottom: 18px;
+    }
+
+    .welcome-avatar {
+      width: 100px;
+      height: 100px;
+      margin: auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff8db7, #a987ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 48px;
+      color: white;
+      overflow: hidden;
+    }
+
+    .welcome-box h1 {
+      color: #5a3975;
+      margin-bottom: 8px;
+    }
+
+    .welcome-box p {
+      color: #7d6a8f;
+      margin-bottom: 20px;
+    }
+
+    .welcome-box .upload-icon {
+      position: absolute;
+      top: 2px;
+      right: -4px;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      font-size: 13px;
+      box-shadow: 0 5px 12px rgba(137, 94, 170, 0.22);
+      border: 2px solid white;
+      z-index: 2;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #ff8db7, #a987ff);
+      color: white;
+      width: 100%;
+      font-size: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      .container {
+        padding: 20px;
+        border-radius: 24px;
+      }
+
+      .header {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .title h1 {
+        font-size: 27px;
+      }
+
+      .title p {
+        font-size: 14px;
+      }
+
+      .upload-icon {
+        margin: 12px auto 0;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .popup-bg {
+        align-items: flex-start;
+        padding: 10px;
+      }
+
+      .popup {
+        padding: 18px;
+        border-radius: 22px;
+        max-height: 95vh;
+      }
+
+      .popup h2 {
+        font-size: 22px;
+      }
+
+      .table-wrapper {
+        display: block;
+        overflow-x: auto;
+      }
+
+      .mobile-list {
+        display: none;
+      }
+
+      table {
+        min-width: 760px;
+      }
+
+      th, td {
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .add-btn {
+        padding: 9px;
+        font-size: 13px;
+      }
+
+      .small-btn,
+      .delete-btn,
+      .fav-btn {
+        flex: 1;
+        min-width: 85px;
+      }
+
+      .welcome-box {
+        padding: 25px;
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body onload="loadProfilePicture()">
+  <div class="welcome-popup" id="welcomePopup">
+    <div class="welcome-box">
+      <div class="welcome-avatar-box">
+        <div class="welcome-avatar" id="welcomeAvatar">👩‍💻</div>
+        <label for="welcomeProfileUpload" class="upload-icon" title="Upload Profile Picture">📸</label>
+        <input type="file" id="welcomeProfileUpload" accept="image/*" onchange="uploadProfilePicture(event)">
+      </div>
+
+      <h1>Hello Rakshita! 🌸</h1>
+      <p>Welcome to your cute Password Diary. Keep everything neatly in one place.</p>
+
+      <button class="start-btn" onclick="startDiary()">Let's Start 💖</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="profile" id="mainProfile">🔐</div>
+      <div class="title">
+        <h1>🌈 Password Diary ✨</h1>
+        <p>Your personal mini diary to save passwords category-wise.</p>
+        <label for="profileUpload" class="upload-icon" title="Change Profile Picture">🖼️</label>
+        <input type="file" id="profileUpload" accept="image/*" onchange="uploadProfilePicture(event)">
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card" onclick="openPopup('personal')">
+        <div class="icon">🌸🔐</div>
+        <h2>Personal Passwords</h2>
+        <p>Save personal accounts like email, bank notes, or private logins.</p>
+      </div>
+
+      <div class="card" onclick="openPopup('college')">
+        <div class="icon">🎓📚</div>
+        <h2>College Passwords</h2>
+        <p>Keep college portal, LMS, exam, or library passwords here.</p>
+      </div>
+
+      <div class="card" onclick="openPopup('apps')">
+        <div class="icon">📱✨</div>
+        <h2>App Passwords</h2>
+        <p>Store Instagram, Canva, shopping, and other app passwords.</p>
+      </div>
+    </div>
+
+    <p class="footer-note">Made with 💖✨ for easy password remembering 🌸</p>
+  </div>
+
+  <div class="popup-bg" id="popupBg">
+    <div class="popup">
+      <h2 id="popupTitle"></h2>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by website, username, or password 🔍" onkeyup="showPasswords()">
+      </div>
+
+      <div id="passwordList"></div>
+
+      <button class="close-btn" onclick="closePopup()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let currentCategory = "";
+
+    const categoryTitles = {
+      personal: "🌸🔐 Personal Passwords",
+      college: "🎓📚 College Passwords",
+      apps: "📱✨ App Passwords"
+    };
+
+    function startDiary() {
+      document.getElementById("welcomePopup").style.display = "none";
+    }
+
+    function uploadProfilePicture(event) {
+      const file = event.target.files[0];
+
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = function () {
+        localStorage.setItem("profilePicture", reader.result);
+        loadProfilePicture();
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function loadProfilePicture() {
+      const savedImage = localStorage.getItem("profilePicture");
+      const mainProfile = document.getElementById("mainProfile");
+      const welcomeAvatar = document.getElementById("welcomeAvatar");
+
+      if (savedImage) {
+        mainProfile.innerHTML = `<img src="${savedImage}" alt="Profile Picture">`;
+        welcomeAvatar.innerHTML = `<img src="${savedImage}" alt="Profile Picture">`;
+      }
+    }
+
+    function openPopup(category) {
+      currentCategory = category;
+      document.getElementById("popupTitle").innerText = categoryTitles[category];
+      document.getElementById("searchInput").value = "";
+      document.getElementById("popupBg").style.display = "flex";
+      showPasswords();
+    }
+
+    function closePopup() {
+      document.getElementById("popupBg").style.display = "none";
+      clearInputs();
+    }
+
+    function addPassword() {
+      const site = document.getElementById("siteName").value.trim();
+      const username = document.getElementById("userName").value.trim();
+      const password = document.getElementById("passwordValue").value.trim();
+
+      if (site === "" || username === "" || password === "") {
+        alert("Please fill all fields 💕");
+        return;
+      }
+
+      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+
+      passwordData.push({
+        site: site,
+        username: username,
+        password: password,
+        favorite: false,
+        visible: false
+      });
+
+      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
+      clearInputs();
+      showPasswords();
+    }
+
+    function showPasswords() {
+      const passwordList = document.getElementById("passwordList");
+      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+      const filteredPasswords = passwordData.filter((item) => {
+        return (
+          item.site.toLowerCase().includes(searchValue) ||
+          item.username.toLowerCase().includes(searchValue) ||
+          item.password.toLowerCase().includes(searchValue)
+        );
+      });
+
+      filteredPasswords.sort((a, b) => {
+        return (b.favorite === true) - (a.favorite === true);
+      });
+
+      let tableRows = "";
+      let mobileCards = "";
+
+      if (filteredPasswords.length === 0) {
+        tableRows += `
+          <tr>
+            <td colspan="6" class="empty-line">No passwords found. Add your first password below 💭</td>
+          </tr>
+        `;
+
+        mobileCards += `
+          <div class="mobile-card">
+            <p>No passwords found. Add your first password below 💭</p>
+          </div>
+        `;
+      }
+
+      filteredPasswords.forEach((item, index) => {
+        const realIndex = passwordData.indexOf(item);
+        const passwordText = item.visible ? item.password : "••••••••";
+        const favClass = item.favorite ? "fav-btn fav-active" : "fav-btn";
+        const favIcon = item.favorite ? "⭐" : "☆";
+        const eyeText = item.visible ? "Hide" : "Show";
+
+        tableRows += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${item.site}</td>
+            <td>${item.username}</td>
+            <td><span class="password-text">${passwordText}</span></td>
+            <td><button class="${favClass}" onclick="toggleFavorite(${realIndex})">${favIcon}</button></td>
+            <td>
+              <button class="small-btn" onclick="togglePassword(${realIndex})">${eyeText}</button>
+              <button class="delete-btn" onclick="deletePassword(${realIndex})">Delete</button>
+            </td>
+          </tr>
+        `;
+
+        mobileCards += `
+          <div class="mobile-card">
+            <h3>${favIcon} ${item.site}</h3>
+            <p><strong>Username:</strong> ${item.username}</p>
+            <p><strong>Password:</strong> <span class="password-text">${passwordText}</span></p>
+            <div class="mobile-actions">
+              <button class="${favClass}" onclick="toggleFavorite(${realIndex})">${favIcon} Fav</button>
+              <button class="small-btn" onclick="togglePassword(${realIndex})">${eyeText}</button>
+              <button class="delete-btn" onclick="deletePassword(${realIndex})">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+
+      tableRows += `
+        <tr class="add-row">
+          <td>New</td>
+          <td><input type="text" id="siteName" placeholder="Website / App"></td>
+          <td><input type="text" id="userName" placeholder="Username / Email"></td>
+          <td><input type="text" id="passwordValue" placeholder="Password"></td>
+          <td>♡</td>
+          <td><button class="add-btn" onclick="addPassword()">Add ✨</button></td>
+        </tr>
+      `;
+
+      mobileCards += ``;
+
+      passwordList.innerHTML = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Website / App</th>
+                <th>Username / Email</th>
+                <th>Password</th>
+                <th>Fav</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-list">
+          ${mobileCards}
+        </div>
+      `;
+    }
+
+    function togglePassword(index) {
+      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+      passwordData[index].visible = !passwordData[index].visible;
+      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
+      showPasswords();
+    }
+
+    function toggleFavorite(index) {
+      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+      passwordData[index].favorite = !passwordData[index].favorite;
+      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
+      showPasswords();
+    }
+
+    function deletePassword(index) {
+      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+      passwordData.splice(index, 1);
+      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
+      showPasswords();
+    }
+
+    function clearInputs() {
+      const siteName = document.getElementById("siteName");
+      const userName = document.getElementById("userName");
+      const passwordValue = document.getElementById("passwordValue");
+
+      if (siteName) siteName.value = "";
+      if (userName) userName.value = "";
+      if (passwordValue) passwordValue.value = "";
+    }
+  </script>
+</body>
+</html>
