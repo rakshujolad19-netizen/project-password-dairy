@@ -5,6 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Password Diary</title>
 
+  <!-- ✅ Firebase v10+ Modular SDK (CDN) -->
+  <script type="module">
+    // ================================================================
+    // 🔥 STEP 1: PASTE YOUR FIREBASE CONFIG HERE
+    // Go to Firebase Console → Project Settings → Your Apps → SDK setup
+    // Copy the firebaseConfig object and replace the one below.
+    // ================================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      updateDoc,
+      doc,
+      query,
+      where,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+   const firebaseConfig = {
+  apiKey: "AIzaSyD1HPHll9iEGUmgJH7hpRBL0QAfbQ0okXg",
+  authDomain: "password-dairy-6674b.firebaseapp.com",
+  projectId: "password-dairy-6674b",
+  storageBucket: "password-dairy-6674b.firebasestorage.app",
+  messagingSenderId: "260907717001",
+  appId: "1:260907717001:web:0696845da52115f7fad158"
+    };
+    // ================================================================
+    // 🔥 END OF FIREBASE CONFIG — Do not edit below unless needed
+    // ================================================================
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ----------------------------------------------------------------
+    // Expose db + Firestore helpers to global scope so non-module
+    // inline functions (onclick="…") can reach them.
+    // ----------------------------------------------------------------
+    window._db = db;
+    window._firestore = {
+      collection, addDoc, getDocs, deleteDoc, updateDoc,
+      doc, query, where, orderBy, serverTimestamp
+    };
+
+    // Run initialisation after DOM is ready
+    document.addEventListener("DOMContentLoaded", () => {
+      loadProfilePicture();
+    });
+  </script>
+
   <style>
     * {
       margin: 0;
@@ -175,14 +228,8 @@
     }
 
     @keyframes popupOpen {
-      from {
-        transform: scale(0.85);
-        opacity: 0;
-      }
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
     }
 
     .popup h2 {
@@ -236,9 +283,7 @@
       word-break: break-word;
     }
 
-    tr:hover td {
-      background: #fff0f7;
-    }
+    tr:hover td { background: #fff0f7; }
 
     .add-row td {
       background: #fff8fb;
@@ -256,9 +301,7 @@
       font-size: 14px;
     }
 
-    input:focus {
-      background: #fff0f7;
-    }
+    input:focus { background: #fff0f7; }
 
     button {
       border: none;
@@ -275,6 +318,11 @@
       width: 100%;
       border-radius: 12px;
       padding: 10px;
+    }
+
+    .add-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .close-btn {
@@ -306,9 +354,7 @@
       padding: 7px 10px;
     }
 
-    .fav-active {
-      background: #ffd86b;
-    }
+    .fav-active { background: #ffd86b; }
 
     .password-text {
       font-weight: 600;
@@ -321,9 +367,25 @@
       background: #fff3f8;
     }
 
-    .mobile-list {
+    /* Loading / error states */
+    .loading-row td {
+      text-align: center;
+      color: #a987ff;
+      font-style: italic;
+      background: #fff3f8;
+    }
+
+    .error-banner {
+      background: #ffe0eb;
+      color: #c44270;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
       display: none;
     }
+
+    .mobile-list { display: none; }
 
     .mobile-card {
       background: #fff8fb;
@@ -362,9 +424,7 @@
       border: 1px solid #ead3f7;
     }
 
-    .mobile-add-card input {
-      margin-bottom: 10px;
-    }
+    .mobile-add-card input { margin-bottom: 10px; }
 
     .welcome-popup {
       position: fixed;
@@ -409,15 +469,8 @@
       overflow: hidden;
     }
 
-    .welcome-box h1 {
-      color: #5a3975;
-      margin-bottom: 8px;
-    }
-
-    .welcome-box p {
-      color: #7d6a8f;
-      margin-bottom: 20px;
-    }
+    .welcome-box h1   { color: #5a3975; margin-bottom: 8px; }
+    .welcome-box p    { color: #7d6a8f; margin-bottom: 20px; }
 
     .welcome-box .upload-icon {
       position: absolute;
@@ -441,97 +494,32 @@
     }
 
     @media (max-width: 700px) {
-      body {
-        align-items: flex-start;
-        padding: 12px;
-      }
-
-      .container {
-        padding: 20px;
-        border-radius: 24px;
-      }
-
-      .header {
-        flex-direction: column;
-        text-align: center;
-        gap: 12px;
-      }
-
-      .title h1 {
-        font-size: 27px;
-      }
-
-      .title p {
-        font-size: 14px;
-      }
-
-      .upload-icon {
-        margin: 12px auto 0;
-      }
-
-      .cards {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      .card {
-        padding: 20px;
-      }
-
-      .popup-bg {
-        align-items: flex-start;
-        padding: 10px;
-      }
-
-      .popup {
-        padding: 18px;
-        border-radius: 22px;
-        max-height: 95vh;
-      }
-
-      .popup h2 {
-        font-size: 22px;
-      }
-
-      .table-wrapper {
-        display: block;
-        overflow-x: auto;
-      }
-
-      .mobile-list {
-        display: none;
-      }
-
-      table {
-        min-width: 760px;
-      }
-
-      th, td {
-        padding: 10px;
-        font-size: 13px;
-      }
-
-      .add-btn {
-        padding: 9px;
-        font-size: 13px;
-      }
-
-      .small-btn,
-      .delete-btn,
-      .fav-btn {
-        flex: 1;
-        min-width: 85px;
-      }
-
-      .welcome-box {
-        padding: 25px;
-        border-radius: 24px;
-      }
+      body { align-items: flex-start; padding: 12px; }
+      .container { padding: 20px; border-radius: 24px; }
+      .header { flex-direction: column; text-align: center; gap: 12px; }
+      .title h1 { font-size: 27px; }
+      .title p  { font-size: 14px; }
+      .upload-icon { margin: 12px auto 0; }
+      .cards { grid-template-columns: 1fr; gap: 16px; }
+      .card  { padding: 20px; }
+      .popup-bg { align-items: flex-start; padding: 10px; }
+      .popup { padding: 18px; border-radius: 22px; max-height: 95vh; }
+      .popup h2 { font-size: 22px; }
+      .table-wrapper { display: block; overflow-x: auto; }
+      .mobile-list { display: none; }
+      table { min-width: 760px; }
+      th, td { padding: 10px; font-size: 13px; }
+      .add-btn { padding: 9px; font-size: 13px; }
+      .small-btn, .delete-btn, .fav-btn { flex: 1; min-width: 85px; }
+      .welcome-box { padding: 25px; border-radius: 24px; }
     }
   </style>
 </head>
 
-<body onload="loadProfilePicture()">
+<body>
+  <!-- ═══════════════════════════════════════════
+       WELCOME POPUP  (unchanged HTML)
+  ═══════════════════════════════════════════ -->
   <div class="welcome-popup" id="welcomePopup">
     <div class="welcome-box">
       <div class="welcome-avatar-box">
@@ -547,6 +535,9 @@
     </div>
   </div>
 
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTAINER  (unchanged HTML)
+  ═══════════════════════════════════════════ -->
   <div class="container">
     <div class="header">
       <div class="profile" id="mainProfile">🔐</div>
@@ -581,12 +572,23 @@
     <p class="footer-note">Made with 💖✨ for easy password remembering 🌸</p>
   </div>
 
+  <!-- ═══════════════════════════════════════════
+       PASSWORD POPUP  (unchanged HTML)
+  ═══════════════════════════════════════════ -->
   <div class="popup-bg" id="popupBg">
     <div class="popup">
       <h2 id="popupTitle"></h2>
 
+      <!-- Error banner (hidden by default) -->
+      <div class="error-banner" id="errorBanner"></div>
+
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Search by website, username, or password 🔍" onkeyup="showPasswords()">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by website, username, or password 🔍"
+          onkeyup="showPasswords()"
+        >
       </div>
 
       <div id="passwordList"></div>
@@ -595,164 +597,318 @@
     </div>
   </div>
 
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT  — Firebase Firestore Edition
+  ═══════════════════════════════════════════ -->
   <script>
+    // ─────────────────────────────────────────
+    // STATE
+    // ─────────────────────────────────────────
     let currentCategory = "";
 
+    // In-memory cache of documents fetched from Firestore.
+    // Each item: { id, category, site, username, password, favorite, visible, createdAt }
+    let cachedPasswords = [];
+
     const categoryTitles = {
-      personal: "🌸🔐 Personal Passwords",
-      college: "🎓📚 College Passwords",
-      apps: "📱✨ App Passwords"
+      personal : "🌸🔐 Personal Passwords",
+      college  : "🎓📚 College Passwords",
+      apps     : "📱✨ App Passwords"
     };
 
+    // ─────────────────────────────────────────
+    // HELPERS — grab Firebase refs from module
+    // ─────────────────────────────────────────
+    function getDB() {
+      return window._db;
+    }
+
+    function getFS() {
+      return window._firestore;
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById("errorBanner");
+      banner.textContent = msg;
+      banner.style.display = "block";
+      setTimeout(() => { banner.style.display = "none"; }, 5000);
+    }
+
+    // ─────────────────────────────────────────
+    // WELCOME + PROFILE PICTURE
+    // (profile picture stays in localStorage —
+    //  it's not password data, no Firestore needed)
+    // ─────────────────────────────────────────
     function startDiary() {
       document.getElementById("welcomePopup").style.display = "none";
     }
 
     function uploadProfilePicture(event) {
       const file = event.target.files[0];
-
       if (!file) return;
 
       const reader = new FileReader();
-
       reader.onload = function () {
+        // ✅ Profile picture kept in localStorage (binary image data,
+        //    not suitable for Firestore without extra Storage setup)
         localStorage.setItem("profilePicture", reader.result);
         loadProfilePicture();
       };
-
       reader.readAsDataURL(file);
     }
 
     function loadProfilePicture() {
       const savedImage = localStorage.getItem("profilePicture");
-      const mainProfile = document.getElementById("mainProfile");
+      const mainProfile  = document.getElementById("mainProfile");
       const welcomeAvatar = document.getElementById("welcomeAvatar");
 
       if (savedImage) {
-        mainProfile.innerHTML = `<img src="${savedImage}" alt="Profile Picture">`;
+        mainProfile.innerHTML   = `<img src="${savedImage}" alt="Profile Picture">`;
         welcomeAvatar.innerHTML = `<img src="${savedImage}" alt="Profile Picture">`;
       }
     }
 
-    function openPopup(category) {
+    // ─────────────────────────────────────────
+    // POPUP OPEN / CLOSE
+    // ─────────────────────────────────────────
+    async function openPopup(category) {
       currentCategory = category;
       document.getElementById("popupTitle").innerText = categoryTitles[category];
-      document.getElementById("searchInput").value = "";
+      document.getElementById("searchInput").value    = "";
       document.getElementById("popupBg").style.display = "flex";
-      showPasswords();
+
+      // Load from Firestore then render
+      await loadPasswords();
     }
 
     function closePopup() {
       document.getElementById("popupBg").style.display = "none";
+      cachedPasswords = [];
       clearInputs();
     }
 
-    function addPassword() {
-      const site = document.getElementById("siteName").value.trim();
-      const username = document.getElementById("userName").value.trim();
-      const password = document.getElementById("passwordValue").value.trim();
+    // ─────────────────────────────────────────
+    // FIRESTORE — FETCH all passwords for category
+    // ─────────────────────────────────────────
+    async function loadPasswords() {
+      // Show loading state while fetching
+      renderLoading();
 
-      if (site === "" || username === "" || password === "") {
+      try {
+        const db  = getDB();
+        const fs  = getFS();
+
+        const q = fs.query(
+          fs.collection(db, "passwords"),
+          fs.where("category", "==", currentCategory),
+          fs.orderBy("createdAt", "asc")           // stable sort; favorites sorted in JS
+        );
+
+        const snapshot = await fs.getDocs(q);
+
+        cachedPasswords = snapshot.docs.map(docSnap => ({
+          id       : docSnap.id,
+          ...docSnap.data(),
+          visible  : false                          // visibility is always local / per-session
+        }));
+
+        showPasswords();
+
+      } catch (err) {
+        console.error("Firestore load error:", err);
+        showError("⚠️ Could not load passwords. Check your Firebase config and Firestore rules.");
+        renderEmpty();
+      }
+    }
+
+    // ─────────────────────────────────────────
+    // FIRESTORE — ADD a new password entry
+    // ─────────────────────────────────────────
+    async function addPassword() {
+      const siteEl  = document.getElementById("siteName");
+      const userEl  = document.getElementById("userName");
+      const passEl  = document.getElementById("passwordValue");
+
+      const site     = siteEl?.value.trim()  || "";
+      const username = userEl?.value.trim()  || "";
+      const password = passEl?.value.trim()  || "";
+
+      if (!site || !username || !password) {
         alert("Please fill all fields 💕");
         return;
       }
 
-      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
+      // Disable button to prevent double-submit
+      const addBtn = document.querySelector(".add-btn");
+      if (addBtn) { addBtn.disabled = true; addBtn.textContent = "Saving…"; }
 
-      passwordData.push({
-        site: site,
-        username: username,
-        password: password,
-        favorite: false,
-        visible: false
-      });
+      try {
+        const db  = getDB();
+        const fs  = getFS();
 
-      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
-      clearInputs();
+        const newEntry = {
+          category  : currentCategory,
+          site,
+          username,
+          password,
+          favorite  : false,
+          createdAt : fs.serverTimestamp()   // ✅ Firestore server timestamp
+        };
+
+        const docRef = await fs.addDoc(fs.collection(db, "passwords"), newEntry);
+
+        // Add to local cache immediately (optimistic UI)
+        cachedPasswords.push({
+          id       : docRef.id,
+          ...newEntry,
+          visible  : false,
+          createdAt: new Date()              // local placeholder until next fetch
+        });
+
+        clearInputs();
+        showPasswords();
+
+      } catch (err) {
+        console.error("Firestore add error:", err);
+        showError("⚠️ Could not save password. Check your Firebase config.");
+      } finally {
+        if (addBtn) { addBtn.disabled = false; addBtn.textContent = "Add ✨"; }
+      }
+    }
+
+    // ─────────────────────────────────────────
+    // FIRESTORE — DELETE a password entry
+    // ─────────────────────────────────────────
+    async function deletePassword(index) {
+      const item = cachedPasswords[index];
+      if (!item) return;
+
+      // Optimistic: remove from cache immediately
+      cachedPasswords.splice(index, 1);
+      showPasswords();
+
+      try {
+        const db = getDB();
+        const fs = getFS();
+        await fs.deleteDoc(fs.doc(db, "passwords", item.id));
+      } catch (err) {
+        console.error("Firestore delete error:", err);
+        showError("⚠️ Delete failed. Please try again.");
+        // Re-fetch to restore consistent state
+        await loadPasswords();
+      }
+    }
+
+    // ─────────────────────────────────────────
+    // FIRESTORE — TOGGLE FAVORITE
+    // ─────────────────────────────────────────
+    async function toggleFavorite(index) {
+      const item = cachedPasswords[index];
+      if (!item) return;
+
+      const newFav = !item.favorite;
+      cachedPasswords[index].favorite = newFav;   // optimistic update
+      showPasswords();
+
+      try {
+        const db = getDB();
+        const fs = getFS();
+        await fs.updateDoc(fs.doc(db, "passwords", item.id), { favorite: newFav });
+      } catch (err) {
+        console.error("Firestore update error:", err);
+        showError("⚠️ Could not update favourite. Please try again.");
+        cachedPasswords[index].favorite = !newFav; // revert
+        showPasswords();
+      }
+    }
+
+    // ─────────────────────────────────────────
+    // TOGGLE PASSWORD VISIBILITY  (local only —
+    // visibility is per-session, not persisted)
+    // ─────────────────────────────────────────
+    function togglePassword(index) {
+      if (!cachedPasswords[index]) return;
+      cachedPasswords[index].visible = !cachedPasswords[index].visible;
       showPasswords();
     }
 
+    // ─────────────────────────────────────────
+    // RENDER — build table + mobile cards
+    // ─────────────────────────────────────────
     function showPasswords() {
       const passwordList = document.getElementById("passwordList");
-      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
-      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+      const searchValue  = document.getElementById("searchInput").value.toLowerCase();
 
-      const filteredPasswords = passwordData.filter((item) => {
-        return (
-          item.site.toLowerCase().includes(searchValue) ||
-          item.username.toLowerCase().includes(searchValue) ||
-          item.password.toLowerCase().includes(searchValue)
-        );
-      });
+      // Filter by search query
+      let filtered = cachedPasswords.filter(item =>
+        item.site.toLowerCase().includes(searchValue)     ||
+        item.username.toLowerCase().includes(searchValue) ||
+        item.password.toLowerCase().includes(searchValue)
+      );
 
-      filteredPasswords.sort((a, b) => {
-        return (b.favorite === true) - (a.favorite === true);
-      });
+      // Favourites first
+      filtered.sort((a, b) => (b.favorite === true) - (a.favorite === true));
 
-      let tableRows = "";
+      let tableRows  = "";
       let mobileCards = "";
 
-      if (filteredPasswords.length === 0) {
+      if (filtered.length === 0) {
         tableRows += `
           <tr>
             <td colspan="6" class="empty-line">No passwords found. Add your first password below 💭</td>
-          </tr>
-        `;
+          </tr>`;
 
         mobileCards += `
           <div class="mobile-card">
             <p>No passwords found. Add your first password below 💭</p>
-          </div>
-        `;
+          </div>`;
       }
 
-      filteredPasswords.forEach((item, index) => {
-        const realIndex = passwordData.indexOf(item);
+      filtered.forEach((item, index) => {
+        // Map back to cachedPasswords index for mutations
+        const realIndex  = cachedPasswords.indexOf(item);
         const passwordText = item.visible ? item.password : "••••••••";
-        const favClass = item.favorite ? "fav-btn fav-active" : "fav-btn";
-        const favIcon = item.favorite ? "⭐" : "☆";
-        const eyeText = item.visible ? "Hide" : "Show";
+        const favClass   = item.favorite ? "fav-btn fav-active" : "fav-btn";
+        const favIcon    = item.favorite ? "⭐" : "☆";
+        const eyeText    = item.visible  ? "Hide" : "Show";
 
         tableRows += `
           <tr>
             <td>${index + 1}</td>
-            <td>${item.site}</td>
-            <td>${item.username}</td>
-            <td><span class="password-text">${passwordText}</span></td>
+            <td>${escapeHTML(item.site)}</td>
+            <td>${escapeHTML(item.username)}</td>
+            <td><span class="password-text">${escapeHTML(passwordText)}</span></td>
             <td><button class="${favClass}" onclick="toggleFavorite(${realIndex})">${favIcon}</button></td>
             <td>
-              <button class="small-btn" onclick="togglePassword(${realIndex})">${eyeText}</button>
+              <button class="small-btn"  onclick="togglePassword(${realIndex})">${eyeText}</button>
               <button class="delete-btn" onclick="deletePassword(${realIndex})">Delete</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
 
         mobileCards += `
           <div class="mobile-card">
-            <h3>${favIcon} ${item.site}</h3>
-            <p><strong>Username:</strong> ${item.username}</p>
-            <p><strong>Password:</strong> <span class="password-text">${passwordText}</span></p>
+            <h3>${favIcon} ${escapeHTML(item.site)}</h3>
+            <p><strong>Username:</strong> ${escapeHTML(item.username)}</p>
+            <p><strong>Password:</strong> <span class="password-text">${escapeHTML(passwordText)}</span></p>
             <div class="mobile-actions">
               <button class="${favClass}" onclick="toggleFavorite(${realIndex})">${favIcon} Fav</button>
-              <button class="small-btn" onclick="togglePassword(${realIndex})">${eyeText}</button>
+              <button class="small-btn"  onclick="togglePassword(${realIndex})">${eyeText}</button>
               <button class="delete-btn" onclick="deletePassword(${realIndex})">Delete</button>
             </div>
-          </div>
-        `;
+          </div>`;
       });
 
+      // Add-row (always shown at the bottom of the table)
       tableRows += `
         <tr class="add-row">
           <td>New</td>
-          <td><input type="text" id="siteName" placeholder="Website / App"></td>
-          <td><input type="text" id="userName" placeholder="Username / Email"></td>
+          <td><input type="text" id="siteName"      placeholder="Website / App"></td>
+          <td><input type="text" id="userName"      placeholder="Username / Email"></td>
           <td><input type="text" id="passwordValue" placeholder="Password"></td>
           <td>♡</td>
           <td><button class="add-btn" onclick="addPassword()">Add ✨</button></td>
-        </tr>
-      `;
-
-      mobileCards += ``;
+        </tr>`;
 
       passwordList.innerHTML = `
         <div class="table-wrapper">
@@ -767,47 +923,71 @@
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody>
-              ${tableRows}
-            </tbody>
+            <tbody>${tableRows}</tbody>
           </table>
         </div>
 
         <div class="mobile-list">
           ${mobileCards}
-        </div>
-      `;
+        </div>`;
     }
 
-    function togglePassword(index) {
-      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
-      passwordData[index].visible = !passwordData[index].visible;
-      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
-      showPasswords();
+    function renderLoading() {
+      document.getElementById("passwordList").innerHTML = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th><th>Website / App</th><th>Username / Email</th>
+                <th>Password</th><th>Fav</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="loading-row">
+                <td colspan="6">Loading passwords… ✨</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
     }
 
-    function toggleFavorite(index) {
-      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
-      passwordData[index].favorite = !passwordData[index].favorite;
-      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
-      showPasswords();
+    function renderEmpty() {
+      document.getElementById("passwordList").innerHTML = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th><th>Website / App</th><th>Username / Email</th>
+                <th>Password</th><th>Fav</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" class="empty-line">Could not load data. Please refresh 💭</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
     }
 
-    function deletePassword(index) {
-      const passwordData = JSON.parse(localStorage.getItem(currentCategory)) || [];
-      passwordData.splice(index, 1);
-      localStorage.setItem(currentCategory, JSON.stringify(passwordData));
-      showPasswords();
-    }
-
+    // ─────────────────────────────────────────
+    // UTILITIES
+    // ─────────────────────────────────────────
     function clearInputs() {
-      const siteName = document.getElementById("siteName");
-      const userName = document.getElementById("userName");
-      const passwordValue = document.getElementById("passwordValue");
+      ["siteName", "userName", "passwordValue"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
 
-      if (siteName) siteName.value = "";
-      if (userName) userName.value = "";
-      if (passwordValue) passwordValue.value = "";
+    // Prevent XSS when rendering user-supplied data into innerHTML
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g,  "&amp;")
+        .replace(/</g,  "&lt;")
+        .replace(/>/g,  "&gt;")
+        .replace(/"/g,  "&quot;")
+        .replace(/'/g,  "&#039;");
     }
   </script>
 </body>
